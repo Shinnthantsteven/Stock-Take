@@ -462,6 +462,10 @@ body.light{--steve:#000}
 .hist-src.Steve{color:var(--steve)!important;border:1px solid var(--steve)!important;background:transparent!important}
 .hist-src.Aswanth{color:#2563eb!important;border-color:#2563eb!important;background:rgba(37,99,235,.14)!important}
 .np-popup button,.fkb-btn{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+/* formula keyboard flush with the bottom, like a phone keyboard */
+.fkb-overlay{padding-bottom:max(calc(var(--safe-bottom) - 14px),8px)}
+/* iPhone home-screen app: use the full screen height (removes the strip under the keyboard) */
+@media (display-mode:standalone) and (orientation:portrait){html{min-height:calc(100% + env(safe-area-inset-top,0px))}}
 </style>
 </head>
 <body>
