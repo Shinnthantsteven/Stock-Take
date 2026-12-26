@@ -461,6 +461,7 @@ body.light .fkb-btn-op{background:rgba(99,102,241,.10);color:#6366f1;}
 body.light{--steve:#000}
 .hist-src.Steve{color:var(--steve)!important;border:1px solid var(--steve)!important;background:transparent!important}
 .hist-src.Aswanth{color:#2563eb!important;border-color:#2563eb!important;background:rgba(37,99,235,.14)!important}
+.np-popup button,.fkb-btn{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 </style>
 </head>
 <body>
@@ -564,18 +565,18 @@ body.light{--steve:#000}
   <div class="np-display"><div class="np-value" id="npVal">_</div></div>
   <div class="np-preview" id="npPreview"></div>
   <div class="np-ops">
-    <button class="np-op-tab" onclick="npOp('+')">+</button>
-    <button class="np-op-tab" onclick="npOp('-')">−</button>
-    <button class="np-op-tab" onclick="npOp('×')">×</button>
-    <button class="np-op-tab" onclick="npOp('÷')">÷</button>
+    <button class="np-op-tab" onpointerdown="event.preventDefault();npOp('+')">+</button>
+    <button class="np-op-tab" onpointerdown="event.preventDefault();npOp('-')">−</button>
+    <button class="np-op-tab" onpointerdown="event.preventDefault();npOp('×')">×</button>
+    <button class="np-op-tab" onpointerdown="event.preventDefault();npOp('÷')">÷</button>
   </div>
   <div class="np-grid">
-    <button class="np-btn" onclick="npKey('7')">7</button><button class="np-btn" onclick="npKey('8')">8</button>
-    <button class="np-btn" onclick="npKey('9')">9</button><button class="np-btn np-btn-back" onclick="npKey('back')">⌫</button>
-    <button class="np-btn" onclick="npKey('4')">4</button><button class="np-btn" onclick="npKey('5')">5</button>
-    <button class="np-btn" onclick="npKey('6')">6</button><button class="np-btn" onclick="npKey('.')">·</button>
-    <button class="np-btn" onclick="npKey('1')">1</button><button class="np-btn" onclick="npKey('2')">2</button>
-    <button class="np-btn" onclick="npKey('3')">3</button><button class="np-btn" onclick="npKey('0')">0</button>
+    <button class="np-btn" onpointerdown="event.preventDefault();npKey('7')">7</button><button class="np-btn" onpointerdown="event.preventDefault();npKey('8')">8</button>
+    <button class="np-btn" onpointerdown="event.preventDefault();npKey('9')">9</button><button class="np-btn np-btn-back" onpointerdown="event.preventDefault();npKey('back')">⌫</button>
+    <button class="np-btn" onpointerdown="event.preventDefault();npKey('4')">4</button><button class="np-btn" onpointerdown="event.preventDefault();npKey('5')">5</button>
+    <button class="np-btn" onpointerdown="event.preventDefault();npKey('6')">6</button><button class="np-btn" onpointerdown="event.preventDefault();npKey('.')">·</button>
+    <button class="np-btn" onpointerdown="event.preventDefault();npKey('1')">1</button><button class="np-btn" onpointerdown="event.preventDefault();npKey('2')">2</button>
+    <button class="np-btn" onpointerdown="event.preventDefault();npKey('3')">3</button><button class="np-btn" onpointerdown="event.preventDefault();npKey('0')">0</button>
   </div>
 </div>
 
@@ -645,19 +646,19 @@ body.light{--steve:#000}
     <button class="fkb-btn fkb-btn-nav" id="fkbNavR" onpointerdown="fkbNavStart(1,this)" onpointerup="fkbNavStop()" onpointercancel="fkbNavStop()">▶</button>
   </div>
   <div class="fkb-row fkb-row-1">
-    <button class="fkb-btn" onclick="fkbKey('7')">7</button><button class="fkb-btn" onclick="fkbKey('8')">8</button>
-    <button class="fkb-btn" onclick="fkbKey('9')">9</button><button class="fkb-btn fkb-btn-op" onclick="fkbKey('+')">＋</button>
-    <button class="fkb-btn fkb-btn-op" onclick="fkbKey('-')">－</button><button class="fkb-btn fkb-btn-back" onclick="fkbKey('back')">⌫</button>
+    <button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('7')">7</button><button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('8')">8</button>
+    <button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('9')">9</button><button class="fkb-btn fkb-btn-op" onpointerdown="event.preventDefault();fkbKey('+')">＋</button>
+    <button class="fkb-btn fkb-btn-op" onpointerdown="event.preventDefault();fkbKey('-')">－</button><button class="fkb-btn fkb-btn-back" onpointerdown="event.preventDefault();fkbKey('back')">⌫</button>
   </div>
   <div class="fkb-row fkb-row-2">
-    <button class="fkb-btn" onclick="fkbKey('4')">4</button><button class="fkb-btn" onclick="fkbKey('5')">5</button>
-    <button class="fkb-btn" onclick="fkbKey('6')">6</button><button class="fkb-btn fkb-btn-op" onclick="fkbKey('*')">×</button>
-    <button class="fkb-btn fkb-btn-op" onclick="fkbKey('/')">÷</button><button class="fkb-btn fkb-btn-op" onclick="fkbKey('()')">()</button>
+    <button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('4')">4</button><button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('5')">5</button>
+    <button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('6')">6</button><button class="fkb-btn fkb-btn-op" onpointerdown="event.preventDefault();fkbKey('*')">×</button>
+    <button class="fkb-btn fkb-btn-op" onpointerdown="event.preventDefault();fkbKey('/')">÷</button><button class="fkb-btn fkb-btn-op" onpointerdown="event.preventDefault();fkbKey('()')">()</button>
   </div>
   <div class="fkb-row fkb-row-3">
-    <button class="fkb-btn" onclick="fkbKey('1')">1</button><button class="fkb-btn" onclick="fkbKey('2')">2</button>
-    <button class="fkb-btn" onclick="fkbKey('3')">3</button><button class="fkb-btn" onclick="fkbKey('0')">0</button>
-    <button class="fkb-btn fkb-btn-op" onclick="fkbKey('.')">·</button><button class="fkb-btn fkb-btn-ok" onclick="fkbConfirm()">✓ OK</button>
+    <button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('1')">1</button><button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('2')">2</button>
+    <button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('3')">3</button><button class="fkb-btn" onpointerdown="event.preventDefault();fkbKey('0')">0</button>
+    <button class="fkb-btn fkb-btn-op" onpointerdown="event.preventDefault();fkbKey('.')">·</button><button class="fkb-btn fkb-btn-ok" onclick="fkbConfirm()">✓ OK</button>
   </div>
 </div>
 
@@ -855,6 +856,8 @@ function applyOp(cur,op){
   if(total===null)f=String(qty);else if(r4(qty-total)!==0)f+=(qty>total?'+':'')+r4(qty-total);
   return{qty,formula:f};
 }
+const fm=v=>v.formula!==undefined&&v.formula!==null?normalizeFormula(String(v.formula)):String(v.qty||0);
+const hasVal=id=>(stockData[id]||0)>0||!!formulaData[id];
 function viewOf(uid,server){return opQueue.filter(o=>o.uid===uid).reduce(applyOp,server);}
 function queueOp(uid,change){
   opQueue.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),uid,who:currentUser?currentUser.name:'web'},change));
@@ -901,7 +904,7 @@ function startFirebaseListener(){
     if(k==='__SYSLOCK__')return;
     const item=ITEMS.find(r=>r.id.replace(/[.#$[\]]/g,'_')===k);if(!item)return;
     const uid=item.id,v=viewOf(uid,val);
-    const newQty=parseFloat(v.qty)||0;const newForm=normalizeFormula(v.formula||String(newQty));
+    const newQty=parseFloat(v.qty)||0;const newForm=fm(v);
     const locForm=normalizeFormula(formulaData[uid]||'');
     if(Math.abs(newQty-(stockData[uid]||0))>0.0001||newForm!==locForm){
       const oldVal=stockData[uid]||0;stockData[uid]=newQty;formulaData[uid]=newForm;
@@ -937,7 +940,7 @@ function sendSetFormula(uid,formula,qty){
   const oldForm=normalizeFormula(formulaData[uid]||String(oldVal));
   stockData[uid]=qty;formulaData[uid]=clean;saveLocal();updateRowDisplay(uid);
   addLocalHistory(uid,oldVal,qty,qty-oldVal,clean,isDesktop()?'website':'mobile');
-  queueOp(uid,formulaChange(oldVal,oldForm,clean,qty));
+  queueOp(uid,clean===''?{set:'',qty:0}:formulaChange(oldVal,oldForm,clean,qty));
 }
 
 /* ── EXPIRY DATE ── */
@@ -1027,7 +1030,7 @@ function confirmEq(id,sid){
   const inp=document.getElementById('eq-'+sid);if(!inp)return;
   let raw=inp.value.trim();if(raw.startsWith('='))raw=raw.slice(1);
   const clean=raw.replace(/[^0-9.+\-*\/()]/g,'');
-  if(!clean){inp.value='='+(formulaData[id]||String(stockData[id]||0));return;}
+  if(!clean){inp.value='';inp.blur();sendSetFormula(id,'',0);return;}
   let qty;try{qty=Math.max(0,parseFloat(Function('return ('+clean+')')().toFixed(4)));}catch(e){qty=stockData[id]||0;}
   inp.value='='+clean;document.getElementById('eqok-'+sid)?.classList.remove('on');inp.blur();
   sendSetFormula(id,clean,qty);
@@ -1049,7 +1052,7 @@ function qbPill(id,um){
 
 function stockCellHtmlMobile(id,um){
   const qty=stockData[id]||0;const sid=id.replace(/[^a-zA-Z0-9_-]/g,'_');const formula=formulaData[id]||'';
-  if(qty>0){
+  if(hasVal(id)){
     const disp=qty%1===0?qty:qty.toFixed(2);
     return`<span class="stock-qty" id="sqty-${sid}" onclick="openNp('${id}')">${disp}</span>
       ${um?`<span class="mob-um">${xe(um)}</span>`:''}
@@ -1064,7 +1067,7 @@ function stockCellHtmlMobile(id,um){
 }
 function stockCellHtml(id){
   const qty=stockData[id]||0;const sid=id.replace(/[^a-zA-Z0-9_-]/g,'_');const formula=formulaData[id]||'';
-  if(qty>0){
+  if(hasVal(id)){
     const disp=qty%1===0?qty:qty.toFixed(2);
     return`<div class="stock-wrap">
       <span class="stock-qty" id="sqty-${sid}" onclick="openNp('${id}')">${disp}</span>
@@ -1100,7 +1103,7 @@ function getFiltered(){
 }
 
 let vsItems=[],vsRowH=0,vsStart=0,vsEnd=0;
-const VS_BUF=5;
+const VS_BUF=10;
 function vsRowHeight(){if(vsRowH>0)return vsRowH;vsRowH=isDesktop()?76:Math.round((window.innerHeight-132)/7);return vsRowH;}
 
 function rowHtml(r){
@@ -1173,7 +1176,7 @@ function updateRowDisplay(uid){
   if(row){
     const qty=stockData[uid]||0,formula=formulaData[uid]||'';
     const qtyEl=document.getElementById('sqty-'+sid),eqEl=document.getElementById('eq-'+sid);
-    if(qty>0&&qtyEl&&eqEl){
+    if(hasVal(uid)&&qtyEl&&eqEl){
       qtyEl.textContent=qty%1===0?qty:qty.toFixed(2);
       if(document.activeElement!==eqEl){eqEl.value='='+(formula||String(qty));document.getElementById('eqok-'+sid)?.classList.remove('on');}
     }else{
@@ -1288,7 +1291,7 @@ function npConfirm(){
   if(result===null){closeNp();return;}
   const newStock=Math.max(0,parseFloat((ex+result).toFixed(4)));
   const diff=parseFloat((newStock-ex).toFixed(4));
-  if(diff===0){closeNp();return;}
+  if(diff===0){if(result===0&&!hasVal(np.id)){const id=np.id;closeNp();sendSet(id,0);}else closeNp();return;}
   if(navigator.vibrate)navigator.vibrate(35);
   const sign=diff>=0?'+':'-';
   const absVal=Math.abs(diff);
@@ -1374,7 +1377,7 @@ document.getElementById('installBtn').addEventListener('click',()=>{if(dip){dip.
   }
   function triggerSearch(){
     clearTimeout(searchDebounce);
-    searchDebounce=setTimeout(()=>{searchQuery=qkbQuery.toLowerCase().trim();searchInEl.value=qkbQuery;renderTable();saveSearchCache(qkbQuery);},40);
+    searchDebounce=setTimeout(()=>{searchQuery=qkbQuery.toLowerCase().trim();searchInEl.value=qkbQuery;renderTable();saveSearchCache(qkbQuery);},140);
   }
   function handleKey(k){
     if(k==='__done__'){qkbDone();return;}
@@ -1439,7 +1442,7 @@ function _applyFb(snap){
   Object.entries(fb).forEach(([k,v])=>{
     if(k==='__SYSLOCK__')return;
     const item=ITEMS.find(r=>r.id.replace(/[.#$[\]]/g,'_')===k);if(!item)return;
-    const newQty=parseFloat(v.qty)||0;const newForm=normalizeFormula(v.formula||String(newQty));
+    const newQty=parseFloat(v.qty)||0;const newForm=fm(v);
     stockData[item.id]=newQty;formulaData[item.id]=newForm;changed=true;
   });
   if(changed)saveLocal();
@@ -1457,7 +1460,7 @@ function fkbRefreshDisplay(){
   disp.querySelector('.fkb-after').textContent=fkbVal.slice(fkbCursorPos);
   requestAnimationFrame(()=>{const cursor=disp.querySelector('.fkb-cursor-bar');if(!cursor)return;const cRight=cursor.offsetLeft+cursor.offsetWidth;if(cRight>disp.scrollLeft+disp.clientWidth)disp.scrollLeft=cRight-disp.clientWidth+16;else if(cursor.offsetLeft<disp.scrollLeft)disp.scrollLeft=Math.max(0,cursor.offsetLeft-16);});
 }
-function fkbOpen(id,sid){if(isDesktop())return;if(!canWrite())return;if(document.getElementById('qkb').classList.contains('open'))window.qkbClose();fkbTargetId=id;fkbTargetSid=sid;let raw=formulaData[id]||String(parseFloat(stockData[id])||0);if(raw.startsWith('0+'))raw=raw.slice(2);fkbVal=raw;fkbCursorPos=fkbVal.length;fkbRefreshDisplay();requestAnimationFrame(()=>{const d=document.getElementById('fkbDisplay');if(d)d.scrollLeft=d.scrollWidth;});document.getElementById('fkbOverlay').classList.add('open');document.activeElement?.blur();}
+function fkbOpen(id,sid){if(isDesktop())return;if(!canWrite())return;if(document.getElementById('qkb').classList.contains('open'))window.qkbClose();fkbTargetId=id;fkbTargetSid=sid;let raw=hasVal(id)?formulaData[id]||String(parseFloat(stockData[id])||0):'';if(raw.startsWith('0+'))raw=raw.slice(2);fkbVal=raw;fkbCursorPos=fkbVal.length;fkbRefreshDisplay();requestAnimationFrame(()=>{const d=document.getElementById('fkbDisplay');if(d)d.scrollLeft=d.scrollWidth;});document.getElementById('fkbOverlay').classList.add('open');document.activeElement?.blur();}
 function fkbCancel(){document.getElementById('fkbOverlay').classList.remove('open');fkbTargetId=null;fkbTargetSid=null;fkbVal='';fkbCursorPos=0;}
 function fkbKey(k){
   if(k==='back'){if(fkbCursorPos>0){fkbVal=fkbVal.slice(0,fkbCursorPos-1)+fkbVal.slice(fkbCursorPos);fkbCursorPos--;}}
@@ -1480,7 +1483,7 @@ function fkbConfirm(){
   if(!fkbTargetId)return;
   const id=fkbTargetId,sid=fkbTargetSid;
   const clean=fkbVal.replace(/[^0-9.+\-*\/()]/g,'');
-  if(!clean){fkbCancel();sendSet(id,0);return;}
+  if(!clean){fkbCancel();sendSetFormula(id,'',0);return;}
   let qty;try{qty=Math.max(0,parseFloat(Function('return ('+clean+')')().toFixed(4)));}catch(e){qty=stockData[id]||0;}
   const inp=document.getElementById('eq-'+sid);if(inp)inp.value='='+clean;
   document.getElementById('eqok-'+sid)?.classList.remove('on');
@@ -1563,7 +1566,7 @@ window.addEventListener('load',()=>{
         ITEMS=d.items;
         ITEMS.forEach(item=>{
           stockData[item.id]=parseFloat(item.stock)||0;
-          if(item.formula)formulaData[item.id]=item.formula;
+          formulaData[item.id]=item.formula||'';
           if(item.qbQty!==undefined&&item.qbQty!==null)qbData[item.id]=item.qbQty;
           else if(item.qbStock!==undefined)qbData[item.id]=item.qbStock;
           if(item.expiry)expiryData[item.id]=item.expiry; // ← load expiry
@@ -1574,7 +1577,7 @@ window.addEventListener('load',()=>{
           if(fb)Object.entries(fb).forEach(([k,v])=>{
             if(k==='__SYSLOCK__')return;
             const item=ITEMS.find(r=>r.id.replace(/[.#$[\]]/g,'_')===k);if(!item)return;
-            stockData[item.id]=parseFloat(v.qty)||0;formulaData[item.id]=String(v.formula||v.qty||0);
+            stockData[item.id]=parseFloat(v.qty)||0;formulaData[item.id]=fm(v);
           });
           saveLocal();finishLoad();
         }).catch(()=>finishLoad());
@@ -1599,7 +1602,7 @@ window.addEventListener('load',()=>{
                   if(fb)Object.entries(fb).forEach(([k,v])=>{
                     if(k==='__SYSLOCK__')return;
                     const item=ITEMS.find(r=>r.id.replace(/[.#$[\]]/g,'_')===k);if(!item)return;
-                    stockData[item.id]=parseFloat(v.qty)||0;formulaData[item.id]=String(v.formula||v.qty||0);
+                    stockData[item.id]=parseFloat(v.qty)||0;formulaData[item.id]=fm(v);
                   });
                   saveLocal();finishLoad();
                 }).catch(()=>finishLoad());
@@ -1635,7 +1638,7 @@ window.addEventListener('load',()=>{
           if(fb)Object.entries(fb).forEach(([k,v])=>{
             if(k==='__SYSLOCK__')return;
             const item=ITEMS.find(r=>r.id.replace(/[.#$[\]]/g,'_')===k);if(!item)return;
-            stockData[item.id]=parseFloat(v.qty)||0;formulaData[item.id]=String(v.formula||v.qty||0);
+            stockData[item.id]=parseFloat(v.qty)||0;formulaData[item.id]=fm(v);
           });
           saveLocal();finishLoad();
         }).catch(()=>finishLoad());
