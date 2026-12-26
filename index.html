@@ -335,7 +335,7 @@ body.light .np-btn-back{color:rgba(0,0,0,.45);}
 @keyframes qkbBlink{0%,100%{opacity:1;}50%{opacity:0;}}
 
 /* MOBILE KEYBOARD */
-.qkb{position:fixed;bottom:0;left:0;right:0;z-index:5000;background:var(--kb-bg);border-top:1px solid rgba(255,255,255,.07);padding:4px 3px max(calc(env(safe-area-inset-bottom,0px) - 14px),4px);box-shadow:0 90px 0 0 var(--kb-bg);display:none;flex-direction:column;gap:0;will-change:transform;transform:translateZ(0);}
+.qkb{position:fixed;bottom:0;left:0;right:0;z-index:5000;background:var(--kb-bg);border-top:1px solid rgba(255,255,255,.07);padding:4px 3px 4px;box-shadow:0 90px 0 0 var(--kb-bg);display:none;flex-direction:column;gap:0;will-change:transform;transform:translateZ(0);}
 .qkb.open{display:flex;}
 body.light .qkb{border-top-color:rgba(0,0,0,.10);}
 .qkb-bar{display:flex;align-items:center;gap:8px;padding:3px 6px 2px;background:var(--kb-bg);}
@@ -463,7 +463,7 @@ body.light{--steve:#000}
 .hist-src.Aswanth{color:#2563eb!important;border-color:#2563eb!important;background:rgba(37,99,235,.14)!important}
 .np-popup button,.fkb-btn{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 /* formula keyboard flush with the bottom, like a phone keyboard */
-.fkb-overlay{padding-bottom:max(calc(var(--safe-bottom) - 14px),8px)}
+.fkb-overlay{padding-bottom:4px}
 /* iPhone home-screen app: use the full screen height (removes the strip under the keyboard) */
 @media (display-mode:standalone) and (orientation:portrait){html{min-height:calc(100% + env(safe-area-inset-top,0px))}}
 </style>
@@ -1107,7 +1107,7 @@ function getFiltered(){
 }
 
 let vsItems=[],vsRowH=0,vsStart=0,vsEnd=0;
-const VS_BUF=10;
+const VS_BUF=5;
 function vsRowHeight(){if(vsRowH>0)return vsRowH;vsRowH=isDesktop()?76:Math.round((window.innerHeight-132)/7);return vsRowH;}
 
 function rowHtml(r){
@@ -1381,7 +1381,7 @@ document.getElementById('installBtn').addEventListener('click',()=>{if(dip){dip.
   }
   function triggerSearch(){
     clearTimeout(searchDebounce);
-    searchDebounce=setTimeout(()=>{searchQuery=qkbQuery.toLowerCase().trim();searchInEl.value=qkbQuery;renderTable();saveSearchCache(qkbQuery);},140);
+    searchDebounce=setTimeout(()=>{searchQuery=qkbQuery.toLowerCase().trim();searchInEl.value=qkbQuery;renderTable();saveSearchCache(qkbQuery);},300);
   }
   function handleKey(k){
     if(k==='__done__'){qkbDone();return;}
@@ -1653,5 +1653,20 @@ window.addEventListener('load',()=>{
   fetchFromSheet();
 });
 </script>
+<script>
+/* every fast tap counts: stop iPhone treating two quick taps as a zoom gesture */
+document.addEventListener('touchstart',e=>{
+  if(e.target.closest&&e.target.closest('.qkb [data-key],.qkb-clear,button[onpointerdown]'))e.preventDefault();
+},{passive:false,capture:true});
+</script>
+<style>.qkb,.qkb *,.fkb-overlay button[onpointerdown],.np-popup button[onpointerdown]{touch-action:none;-webkit-user-select:none;user-select:none}</style>
+<style>
+/* lighter keyboards: no blur or animation, keys react instantly */
+.fkb-overlay,.np-popup{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.fkb-overlay{background:#0d1829!important}
+body.light .fkb-overlay{background:#ebf0fa!important}
+.np-popup{background:#e8edf3!important}
+.fkb-btn,.np-btn,.qkb-key{transition:none!important}
+</style>
 </body>
 </html>
