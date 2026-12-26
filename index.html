@@ -15,7 +15,7 @@
 const _m={name:"Chef2Chef Stock",short_name:"C2C Stock",description:"Physical Stock Count Module",start_url:"./",display:"standalone",background_color:"#020617",theme_color:"#020617",orientation:"any",icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%23020617'/><text y='.85em' font-size='384' x='50%' text-anchor='middle'>🥩</text></svg>",sizes:"512x512",type:"image/svg+xml"}]};
 const _b=new Blob([JSON.stringify(_m)],{type:'application/json'});
 const _l=document.createElement('link');_l.rel='manifest';_l.href=URL.createObjectURL(_b);document.head.appendChild(_l);
-if('serviceWorker'in navigator){const sw=`const C='c2c-v9';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{const u=e.request.url;if(u.includes('script.google.com')||u.includes('firebaseio.com'))return;if(u.includes('fonts.gstatic')||u.includes('gstatic.com/firebasejs')||u.includes('fonts.googleapis')){e.respondWith(caches.open(C).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(res=>{c.put(e.request,res.clone());return res;}))));}});`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{});}
+if('serviceWorker'in navigator){const sw=`const C='c2c-v10';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{const u=e.request.url;if(u.includes('script.google.com')||u.includes('firebaseio.com'))return;if(u.includes('fonts.gstatic')||u.includes('gstatic.com/firebasejs')||u.includes('fonts.googleapis')){e.respondWith(caches.open(C).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(res=>{c.put(e.request,res.clone());return res;}))));}});`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{});}
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -669,7 +669,7 @@ const db=firebase.database();
 function normalizeFormula(f){if(!f)return '';return String(f).replace(/\s/g,'').replace(/^=/,'');}
 
 // ── NEW DEPLOYMENT URL ──
-const SHEETS_URL='https://script.google.com/macros/s/AKfycbxgw-SY1WHdBarOB5OHdNJbBmm2phn6kguwbrcEmqhlzBNr5xcNoNpZioHimSTpAVGZ/exec';
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbwzwY0XvspKzH1O4myYzeLF43zmxq1Ymv5_LLjSh_CR7f5poKabd4JrYBBe09fj_Ecj/exec';
 
 let ITEMS=[],historyLog=[];
 const stockData={},formulaData={},qbData={},expiryData={};
@@ -738,7 +738,7 @@ function resolveHistSource(raw){
 function renderHistory(){
   const body=document.getElementById('histBody');
   if(!historyLog.length){body.innerHTML='<div class="hist-empty">No history yet</div>';return;}
-  body.innerHTML=historyLog.map(e=>{
+  body.innerHTML=historyLog.map((e,i)=>{
     const added=String(e.added||'');const isPos=!added.startsWith('-');
     const {label:src,cls:srcCls}=resolveHistSource(e.source);
     return`<div class="hist-row">
@@ -749,10 +749,17 @@ function renderHistory(){
         <span class="hist-new">${e.newVal}</span>
         <span class="hist-chg ${isPos?'pos':'neg'}">${xe(added)}</span>
         <span class="hist-src ${srcCls}">${src}</span>
+        <button class="hist-btn" style="display:inline-flex" onclick="editFromHistory(${i})">✏️ Edit</button>
       </div>
       ${e.formula?`<div style="margin-top:3px;font-family:monospace;font-size:9px;color:#fbbf24">=<span>${xe(normalizeFormula(e.formula))}</span></div>`:''}
     </div>`;
   }).join('');
+}
+
+// Open the normal calculator for this history item (+ is default, press - to subtract)
+function editFromHistory(i){
+  const e=historyLog[i];if(!e||!canWrite())return;
+  closeHistory();openNp(e.uid);
 }
 
 function addLocalHistory(uid,oldVal,newVal,added,formula,source){
@@ -820,7 +827,9 @@ function updateSheetBackground(uid,qty,formula,added){
     savePendingUpdates();updateOfflineUI();return;
   }
   const params=new URLSearchParams({action:'updateRow',uid,qty,formula:normalizeFormula(formula)||'',added:added??0,source:currentUser?currentUser.name:'web',_t:Date.now()});
-  fetch(SHEETS_URL+'?'+params.toString(),{cache:'no-store',redirect:'follow',keepalive:true}).catch(()=>{
+  fetch(SHEETS_URL+'?'+params.toString(),{cache:'no-store',redirect:'follow',keepalive:true})
+  .then(r=>r.json()).then(d=>{if(!d.ok)showToast(uid+' not saved to sheet: '+(d.error||'error'),'error');})
+  .catch(()=>{
     pendingSheetUpdates=pendingSheetUpdates.filter(p=>p.uid!==uid);
     pendingSheetUpdates.push({uid,qty,formula:normalizeFormula(formula)||String(qty),added:added??0});
     savePendingUpdates();setSync('syncing','⚠ SHEET SYNC');updateOfflineUI();
