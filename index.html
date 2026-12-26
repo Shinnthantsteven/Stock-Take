@@ -15,7 +15,7 @@
 const _m={name:"Chef2Chef Stock",short_name:"C2C Stock",description:"Physical Stock Count Module",start_url:"./",display:"standalone",background_color:"#020617",theme_color:"#020617",orientation:"any",icons:[{src:"data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%23020617'/><text y='.85em' font-size='384' x='50%' text-anchor='middle'>🥩</text></svg>",sizes:"512x512",type:"image/svg+xml"}]};
 const _b=new Blob([JSON.stringify(_m)],{type:'application/json'});
 const _l=document.createElement('link');_l.rel='manifest';_l.href=URL.createObjectURL(_b);document.head.appendChild(_l);
-if('serviceWorker'in navigator){const sw=`const C='c2c-v10';self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(clients.claim()));self.addEventListener('fetch',e=>{const u=e.request.url;if(u.includes('script.google.com')||u.includes('firebaseio.com'))return;if(u.includes('fonts.gstatic')||u.includes('gstatic.com/firebasejs')||u.includes('fonts.googleapis')){e.respondWith(caches.open(C).then(c=>c.match(e.request).then(r=>r||fetch(e.request).then(res=>{c.put(e.request,res.clone());return res;}))));}});`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'text/javascript'}))).catch(()=>{});}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -457,6 +457,10 @@ body.light .fkb-btn-op{background:rgba(99,102,241,.10);color:#6366f1;}
   .cell-exp{display:flex;justify-content:center;align-items:center;background:var(--exp-dim);border-right:1px solid var(--exp-border);}
   .mob-exp-wrap{display:none;}
 }
+:root{--steve:#e5e7eb}
+body.light{--steve:#000}
+.hist-src.Steve{color:var(--steve)!important;border:1px solid var(--steve)!important;background:transparent!important}
+.hist-src.Aswanth{color:#2563eb!important;border-color:#2563eb!important;background:rgba(37,99,235,.14)!important}
 </style>
 </head>
 <body>
@@ -683,15 +687,15 @@ let isOnline=navigator.onLine;
 
 function updateOfflineUI(){
   const banner=document.getElementById('offlineBanner'),badge=document.getElementById('pendingBadge');
-  if(!isOnline){banner.classList.add('show');if(pendingSheetUpdates.length>0){badge.textContent=pendingSheetUpdates.length+' pending';badge.classList.add('show');}else{badge.classList.remove('show');}}
+  if(!isOnline){banner.classList.add('show');if(pendingSheetUpdates.length+opQueue.length>0){badge.textContent=(pendingSheetUpdates.length+opQueue.length)+' pending';badge.classList.add('show');}else{badge.classList.remove('show');}}
   else{banner.classList.remove('show');badge.classList.remove('show');}
 }
-function savePendingUpdates(){try{localStorage.setItem('c2c_pending',JSON.stringify(pendingSheetUpdates.slice(0,50)));}catch(e){}}
+function savePendingUpdates(){try{localStorage.setItem('c2c_pending',JSON.stringify(pendingSheetUpdates));}catch(e){}}
 function loadPendingUpdates(){try{const p=JSON.parse(localStorage.getItem('c2c_pending')||'[]');if(Array.isArray(p))pendingSheetUpdates=p;}catch(e){pendingSheetUpdates=[];}}
 function flushPendingUpdates(){
   if(!pendingSheetUpdates.length||!isOnline)return;
   const batch=[...pendingSheetUpdates];pendingSheetUpdates=[];savePendingUpdates();
-  batch.forEach((u,i)=>setTimeout(()=>updateSheetBackground(u.uid,u.qty,u.formula,u.added),i*200));
+  batch.forEach((u,i)=>setTimeout(()=>updateSheetBackground(u.uid,u.qty,u.formula,u.added,u.who),i*200));
   showToast('↑ Syncing '+batch.length+' offline update'+(batch.length>1?'s':'')+'…','ok');
 }
 window.addEventListener('online',()=>{isOnline=true;setSync('ok','● LIVE');updateOfflineUI();flushPendingUpdates();db.ref('.info/connected').once('value');});
@@ -727,7 +731,7 @@ function fetchHistory(){
 }
 
 const KNOWN_USERS={Steve:'Steve',Aswanth:'Aswanth',Fatima:'Fatima'};
-const USER_EMOJI={Steve:'🟢',Aswanth:'🟣',Fatima:'🩷'};
+const USER_EMOJI={Steve:'⚫',Aswanth:'🔵',Fatima:'🩷'};
 
 function resolveHistSource(raw){
   if(raw==='sheet')return{label:'📊 Sheet',cls:'sheet'};
@@ -820,27 +824,73 @@ function lockWrite(uid){ownWrites[uid]=Date.now();}
 function isOwnEcho(uid){return ownWrites[uid]&&(Date.now()-ownWrites[uid])<3000;}
 setInterval(()=>{const now=Date.now();Object.keys(ownWrites).forEach(k=>{if(now-ownWrites[k]>5000)delete ownWrites[k];});},15000);
 
-function updateSheetBackground(uid,qty,formula,added){
+function updateSheetBackground(uid,qty,formula,added,who){
+  who=who||(currentUser?currentUser.name:'web');
   if(!isOnline){
     pendingSheetUpdates=pendingSheetUpdates.filter(p=>p.uid!==uid);
-    pendingSheetUpdates.push({uid,qty,formula:normalizeFormula(formula)||String(qty),added:added??0});
+    pendingSheetUpdates.push({uid,qty,formula:normalizeFormula(formula)||String(qty),added:added??0,who});
     savePendingUpdates();updateOfflineUI();return;
   }
-  const params=new URLSearchParams({action:'updateRow',uid,qty,formula:normalizeFormula(formula)||'',added:added??0,source:currentUser?currentUser.name:'web',_t:Date.now()});
+  const params=new URLSearchParams({action:'updateRow',uid,qty,formula:normalizeFormula(formula)||'',added:added??0,source:who,_t:Date.now()});
   fetch(SHEETS_URL+'?'+params.toString(),{cache:'no-store',redirect:'follow',keepalive:true})
   .then(r=>r.json()).then(d=>{if(!d.ok)showToast(uid+' not saved to sheet: '+(d.error||'error'),'error');})
   .catch(()=>{
     pendingSheetUpdates=pendingSheetUpdates.filter(p=>p.uid!==uid);
-    pendingSheetUpdates.push({uid,qty,formula:normalizeFormula(formula)||String(qty),added:added??0});
+    pendingSheetUpdates.push({uid,qty,formula:normalizeFormula(formula)||String(qty),added:added??0,who});
     savePendingUpdates();setSync('syncing','⚠ SHEET SYNC');updateOfflineUI();
   });
 }
-function fbWrite(uid,qty,formula,added){
-  lockWrite(uid);const k=uid.replace(/[.#$[\]]/g,'_');
-  db.ref('stock_30_09_2026/'+k).set({qty,formula:formula||String(qty),ts:Date.now(),added:added??0,source:currentUser?currentUser.name:'web'})
-    .then(()=>{setSync('ok','● LIVE');updateSheetBackground(uid,qty,formula||String(qty),added??0);})
-    .catch(()=>{setSync('offline','◌ OFFLINE');updateSheetBackground(uid,qty,formula||String(qty),added??0);});
+/* ── OFFLINE-SAFE QUEUE: every change is saved on this device first, then ADDED to the server value ── */
+let opQueue=[];try{opQueue=JSON.parse(localStorage.getItem('c2c_ops')||'[]');}catch(e){}
+let flushing=false,fbConnected=false;
+function saveOps(){try{localStorage.setItem('c2c_ops',JSON.stringify(opQueue));}catch(e){showToast('Phone storage full - go online now','error');}}
+const fbKeyOf=uid=>uid.replace(/[.#$[\]]/g,'_');
+const r4=n=>Math.round(n*10000)/10000;
+function calcF(f){try{const n=Function('return ('+f+')')();return isFinite(n)?n:null;}catch(e){return null;}}
+function applyOp(cur,op){
+  if(op.set!==undefined)return{qty:op.qty,formula:op.set};
+  const q=parseFloat(cur&&cur.qty)||0,t=calcF('0'+op.term)||0,qty=Math.max(0,r4(q+t));
+  let base=String((cur&&cur.formula)||q),f=q===0?op.term.replace(/^\+/,''):base+op.term;
+  const total=calcF(f);
+  if(total===null)f=String(qty);else if(r4(qty-total)!==0)f+=(qty>total?'+':'')+r4(qty-total);
+  return{qty,formula:f};
 }
+function viewOf(uid,server){return opQueue.filter(o=>o.uid===uid).reduce(applyOp,server);}
+function queueOp(uid,change){
+  opQueue.push(Object.assign({id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),uid,who:currentUser?currentUser.name:'web'},change));
+  saveOps();updateOfflineUI();flushOps();
+}
+const signed=n=>(n>=0?'+':'')+r4(n);
+/* typed formula: if it only ADDS to the old one, send just the added part; otherwise replace */
+function formulaChange(oldVal,oldForm,newForm,qty){
+  if(!oldVal)return{term:'+'+newForm};
+  const tail=newForm.slice(oldForm.length);
+  if(newForm.startsWith(oldForm)&&/^[+\-]/.test(tail))return{term:tail};
+  return{set:newForm,qty};
+}
+async function flushOps(){
+  if(flushing||!fbConnected||!firebase.auth().currentUser)return;
+  flushing=true;
+  try{
+    while(opQueue.length){
+      const op=opQueue[0];
+      const res=await db.ref('stock_30_09_2026/'+fbKeyOf(op.uid)).transaction(cur=>{
+        const ops=(cur&&cur.ops)||{};
+        if(ops[op.id])return;              // already saved: never add twice
+        const v=applyOp(cur,op),keep=Object.entries(ops).sort((a,b)=>b[1]-a[1]).slice(0,19);
+        return{qty:v.qty,formula:v.formula,ts:Date.now(),added:op.term?calcF('0'+op.term):0,source:op.who,ops:Object.assign(Object.fromEntries(keep),{[op.id]:Date.now()})};
+      },undefined,false);
+      opQueue.shift();saveOps();
+      const v=res.snapshot.val();
+      if(v){const show=viewOf(op.uid,v);stockData[op.uid]=show.qty;formulaData[op.uid]=show.formula;saveLocal();updateRowDisplay(op.uid);
+        updateSheetBackground(op.uid,v.qty,v.formula,v.added||0,op.who);}
+    }
+    setSync('ok','● LIVE');
+  }catch(e){setSync('syncing','⟳ WAITING');}
+  flushing=false;updateOfflineUI();
+}
+setInterval(flushOps,5000);
+function fbOnce(){return Promise.race([db.ref('stock_30_09_2026').once('value'),new Promise(r=>setTimeout(()=>r({val:()=>null}),4000))]);}
 
 // FIX 1: Both child_added AND child_changed so first-time entries sync immediately
 function startFirebaseListener(){
@@ -850,8 +900,8 @@ function startFirebaseListener(){
     if(!val||!ITEMS.length)return;
     if(k==='__SYSLOCK__')return;
     const item=ITEMS.find(r=>r.id.replace(/[.#$[\]]/g,'_')===k);if(!item)return;
-    const uid=item.id;if(isOwnEcho(uid))return;
-    const newQty=parseFloat(val.qty)||0;const newForm=normalizeFormula(val.formula||String(newQty));
+    const uid=item.id,v=viewOf(uid,val);
+    const newQty=parseFloat(v.qty)||0;const newForm=normalizeFormula(v.formula||String(newQty));
     const locForm=normalizeFormula(formulaData[uid]||'');
     if(Math.abs(newQty-(stockData[uid]||0))>0.0001||newForm!==locForm){
       const oldVal=stockData[uid]||0;stockData[uid]=newQty;formulaData[uid]=newForm;
@@ -862,7 +912,7 @@ function startFirebaseListener(){
   };
   db.ref('stock_30_09_2026').on('child_changed',handleFbUpdate);
   db.ref('stock_30_09_2026').on('child_added',handleFbUpdate);
-  db.ref('.info/connected').on('value',snap=>{if(snap.val()===true){if(!isOnline){isOnline=true;updateOfflineUI();}setSync('ok','● LIVE');}});
+  db.ref('.info/connected').on('value',snap=>{fbConnected=snap.val()===true;if(fbConnected){setTimeout(flushOps,500);flushPendingUpdates();if(!isOnline){isOnline=true;updateOfflineUI();}setSync('ok','● LIVE');}});
 }
 
 function sendAdd(uid,addQty){
@@ -872,21 +922,22 @@ function sendAdd(uid,addQty){
   const newForm=oldVal===0?String(addQty):oldForm+(addQty>=0?'+':'')+addQty;
   stockData[uid]=newVal;formulaData[uid]=newForm;saveLocal();updateRowDisplay(uid);
   addLocalHistory(uid,oldVal,newVal,addQty,newForm,isDesktop()?'website':'mobile');
-  setSync('syncing','⟳ SAVING');fbWrite(uid,newVal,newForm,addQty);
+  queueOp(uid,{term:signed(addQty)});
 }
 function sendSet(uid,qty){
   if(!canWrite())return;
   const oldVal=stockData[uid]||0;const formula=String(qty);
   stockData[uid]=qty;formulaData[uid]=formula;saveLocal();updateRowDisplay(uid);
   addLocalHistory(uid,oldVal,qty,qty-oldVal,formula,isDesktop()?'website':'mobile');
-  setSync('syncing','⟳ SAVING');fbWrite(uid,qty,formula,qty-oldVal);
+  queueOp(uid,{set:formula,qty});
 }
 function sendSetFormula(uid,formula,qty){
   if(!canWrite())return;
   const oldVal=stockData[uid]||0;const clean=normalizeFormula(formula);
+  const oldForm=normalizeFormula(formulaData[uid]||String(oldVal));
   stockData[uid]=qty;formulaData[uid]=clean;saveLocal();updateRowDisplay(uid);
   addLocalHistory(uid,oldVal,qty,qty-oldVal,clean,isDesktop()?'website':'mobile');
-  setSync('syncing','⟳ SAVING');fbWrite(uid,qty,clean,qty-oldVal);
+  queueOp(uid,formulaChange(oldVal,oldForm,clean,qty));
 }
 
 /* ── EXPIRY DATE ── */
@@ -1227,7 +1278,7 @@ function npFlushSync(uid){
   const formula=formulaData[uid]||String(qty);
   const oldQty=np._syncBase!=null?np._syncBase:qty;
   const added=parseFloat((qty-oldQty).toFixed(4));
-  setSync('syncing','⟳ SAVING');fbWrite(uid,qty,formula,added);
+  if(added)queueOp(uid,{term:signed(added)});
   np._syncBase=qty;
 }
 function npConfirm(){
@@ -1438,8 +1489,9 @@ function fkbConfirm(){
 
 /* AUTH */
 const USERS={
-  'steve':  {passwordHash:'2cec8cf0e321c284fa0c2ebef804aac18bf1cbb85546f89e7e3d0b6aa8b9d2cf',name:'Steve',  color:'#10b981'},
-  'aswanth':{passwordHash:'0b592c692713048fb10a6bce270a9e83557d469c7d9c8e4766a6356ea5f89452',name:'Aswanth',color:'#818cf8'},
+  'steve':  {passwordHash:'2cec8cf0e321c284fa0c2ebef804aac18bf1cbb85546f89e7e3d0b6aa8b9d2cf',name:'Steve',  color:'var(--steve)'},
+  'aswanth':{passwordHash:'a1fb4e703a9ef1fa4936801721ff285a97ac85330856674412e054892afe6972',name:'Aswanth',color:'#2563eb'},
+  'fatima': {passwordHash:'f3e055913a0b1eb0f07317896f9a1bc466b9a50db85a7f882f3ffde9ffb23aca',name:'Fatima', color:'#f472b6'},
 };
 async function hashPwd(pwd){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pwd));return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}
 let currentUser=null;
@@ -1517,7 +1569,7 @@ window.addEventListener('load',()=>{
           if(item.expiry)expiryData[item.id]=item.expiry; // ← load expiry
         });
         try{localStorage.setItem('c2c_items',JSON.stringify(ITEMS));localStorage.setItem('c2c_items_ts',String(Date.now()));}catch(e){}
-        db.ref('stock_30_09_2026').once('value').then(snap=>{
+        fbOnce().then(snap=>{
           const fb=snap.val();
           if(fb)Object.entries(fb).forEach(([k,v])=>{
             if(k==='__SYSLOCK__')return;
@@ -1542,7 +1594,7 @@ window.addEventListener('load',()=>{
                   else if(item.qbStock!==undefined)qbData[item.id]=item.qbStock;
                   if(item.expiry)expiryData[item.id]=item.expiry;
                 });
-                db.ref('stock_30_09_2026').once('value').then(snap=>{
+                fbOnce().then(snap=>{
                   const fb=snap.val();
                   if(fb)Object.entries(fb).forEach(([k,v])=>{
                     if(k==='__SYSLOCK__')return;
@@ -1566,7 +1618,7 @@ window.addEventListener('load',()=>{
   // Cache TTL: 20 minutes
   const CACHE_KEY='c2c_items',CACHE_TS='c2c_items_ts',CACHE_TTL=20*60*1000;
   const cachedTs=parseInt(localStorage.getItem(CACHE_TS)||'0');
-  const cacheValid=(Date.now()-cachedTs)<CACHE_TTL;
+  const cacheValid=!navigator.onLine||(Date.now()-cachedTs)<CACHE_TTL;
   const cachedItems=localStorage.getItem(CACHE_KEY);
   if(cachedItems&&cacheValid){
     try{
@@ -1578,7 +1630,7 @@ window.addEventListener('load',()=>{
           else if(item.qbStock!==undefined)qbData[item.id]=item.qbStock;
           if(item.expiry)expiryData[item.id]=item.expiry;
         });
-        db.ref('stock_30_09_2026').once('value').then(snap=>{
+        fbOnce().then(snap=>{
           const fb=snap.val();
           if(fb)Object.entries(fb).forEach(([k,v])=>{
             if(k==='__SYSLOCK__')return;
